@@ -4,7 +4,7 @@ import { useCallback } from "react";
 import { loadWebCardModule, WebCardFrame } from "./WebCardFrame";
 
 /** A command's web card: the open custom request whose `custom()` claimed it. */
-export type PluginUiCardRequest = { id: string; webCard?: { placement: "float" | "panel"; props?: unknown } | { toolCallId: string } };
+export type PluginUiCardRequest = { id: string; webCard?: { placement: "float" | "panel"; props?: unknown; frameUrl?: string } | { toolCallId: string } };
 
 /**
  * The card a command's `custom()` named (ADR 0008), drawn for its open request: in the
@@ -28,6 +28,20 @@ export function PluginUiCard({ sessionId, request, title, fill = false, onAnswer
   );
   const onFailed = useCallback(() => {}, []);
   const props = request.webCard && "placement" in request.webCard ? request.webCard.props : undefined;
+  const frameUrl = request.webCard && "placement" in request.webCard ? request.webCard.frameUrl : undefined;
+  // Local patch: a command that names a page gets that page framed as it is, full quality and
+  // with its own network, instead of the sandboxed card. The extension chose the URL in the server.
+  if (frameUrl) {
+    return (
+      <iframe
+        title={title}
+        src={frameUrl}
+        allow="clipboard-read; clipboard-write; fullscreen"
+        sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-downloads allow-modals"
+        style={{ display: "block", width: "100%", height: fill ? "100%" : 560, border: 0, background: "#0a0a0a" }}
+      />
+    );
+  }
   return (
     <WebCardFrame
       title={title}

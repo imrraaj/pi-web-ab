@@ -223,7 +223,7 @@ export type ExtensionUiRequest =
 
 export type WebCardOnRequest =
   | { toolCallId: string }
-  | { placement: "float" | "panel"; props?: unknown };
+  | { placement: "float" | "panel"; props?: unknown; frameUrl?: string };
 
 export type BlockingExtensionUiRequest = Extract<
   ExtensionUiRequest,

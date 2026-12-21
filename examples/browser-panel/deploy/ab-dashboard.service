@@ -1,0 +1,13 @@
+[Unit]
+Description=agent-browser observability dashboard (framed by Pi Web's Browser panel)
+After=network.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+Environment=AB_DASHBOARD_ORIGIN=https://browser.example.com
+ExecStart=/usr/local/bin/ab-dashboard-up
+ExecStop=/usr/bin/agent-browser dashboard stop
+
+[Install]
+WantedBy=multi-user.target

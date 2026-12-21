@@ -1,0 +1,7 @@
+[Unit]
+Description=Restart ab-dashboard if its port stops listening
+After=ab-dashboard.service
+
+[Service]
+Type=oneshot
+ExecStart=/bin/sh -c 'ss -ltn | grep -q ":4848 " || systemctl restart ab-dashboard'

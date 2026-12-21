@@ -1,0 +1,14 @@
+#!/bin/sh
+# Start agent-browser's observability dashboard behind https://$AB_DASHBOARD_ORIGIN and keep its
+# private access URL (it carries a token) where the browser-panel extension and Pi Web read it.
+# Usage: AB_DASHBOARD_ORIGIN=https://browser.example.com ab-dashboard-up
+set -e
+: "${AB_DASHBOARD_ORIGIN:?set AB_DASHBOARD_ORIGIN, e.g. https://browser.example.com}"
+URL_FILE="${AB_DASHBOARD_URL_FILE:-/run/ab-dashboard/url}"
+PORT="${AB_DASHBOARD_PORT:-4848}"
+agent-browser dashboard stop >/dev/null 2>&1 || true
+out=$(agent-browser dashboard start --port "$PORT" --allowed-origins "$AB_DASHBOARD_ORIGIN" 2>&1)
+install -d -m 700 "$(dirname "$URL_FILE")"
+printf "%s\n" "$out" | grep -o "$AB_DASHBOARD_ORIGIN/#dashboard-access-token=[A-Za-z0-9_-]*" | head -1 > "$URL_FILE"
+chmod 600 "$URL_FILE"
+test -s "$URL_FILE"

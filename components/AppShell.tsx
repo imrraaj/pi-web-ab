@@ -16,6 +16,7 @@ import { useNoModelsAvailable } from "./ModelOnboarding";
 import type { ChatScrollPosition } from "@/lib/chat-scroll-position";
 import { TabBar, type Tab } from "./TabBar";
 import { LongLivedUiTab } from "./LongLivedUiTab";
+import { BrowserPanel, useBrowserStatus } from "./BrowserPanel";
 import { LONG_LIVED_UI_TAB_PREFIX, type LongLivedUiFeed, type LongLivedUiTab as LongLivedUiTabInfo } from "@/lib/long-lived-ui-feed";
 import { movePanelTab, orderPanelTabs, panelTabAfterClosing } from "@/lib/panel-tab-order";
 import { isAudioPath, isVideoPath } from "@/lib/file-types";
@@ -124,6 +125,8 @@ const READ_ONLY_TOOL_NAMES = new Set(PRESET_READ_ONLY);
 const TOOL_END_REFRESH_MS = 1000;
 
 /** Panel tab id of the last sub-agent tab, or null when there is none. */
+/** Local patch: the pinned tab showing the session's live browser. */
+const BROWSER_TAB_ID = "browser:live";
 const NO_LONG_LIVED_UI_TABS: readonly LongLivedUiTabInfo[] = [];
 const noLongLivedUiTabs = () => NO_LONG_LIVED_UI_TABS;
 const subscribeNowhere = () => () => {};
@@ -685,7 +688,16 @@ export function AppShell() {
     longLivedUiFeed?.getTabs ?? noLongLivedUiTabs,
     noLongLivedUiTabs,
   );
+  const browserSessionId = selectedSession?.id ?? null;
+  const browserStatus = useBrowserStatus(browserSessionId);
+  const browserRunning = Boolean(browserStatus?.running);
   const panelTabs: Tab[] = orderPanelTabs([
+    ...(browserSessionId ? [{
+      id: BROWSER_TAB_ID,
+      label: browserRunning ? "Browser ●" : "Browser",
+      filePath: "Browser",
+      kind: "browser" as const,
+    }] : []),
     ...fileTabs,
     ...terminalTabs.map((tab) => ({
       id: tab.id,
@@ -1624,6 +1636,11 @@ export function AppShell() {
   }, [longLivedTabIds, isMobile, panelStripIds]);
 
   const handleCloseFileTab = useCallback((tabId: string) => {
+    // The pinned Browser tab stays: closing it just hides the panel.
+    if (tabId === BROWSER_TAB_ID) {
+      setRightPanelOpen(false);
+      return;
+    }
     // A long-lived UI closes itself: its card is cancelled, or its TUI gets Esc, and its tab
     // goes once the UI is gone.
     if (tabId.startsWith(LONG_LIVED_UI_TAB_PREFIX)) {
@@ -1843,6 +1860,20 @@ export function AppShell() {
   // Subagent work tabs: like files, only the active one is mounted.
   const activeAgentTab = agentTabs.find((tab) => `agent:${tab.sessionId}` === activeFileTabId) ?? null;
   const activeLongLivedTab = longLivedTabs.find((tab) => tab.id === activeFileTabId) ?? null;
+  // The first time this session's browser starts, show it.
+  const browserWasRunningRef = useRef<boolean | null>(null);
+  useEffect(() => {
+    browserWasRunningRef.current = null;
+  }, [browserSessionId]);
+  useEffect(() => {
+    if (!browserStatus) return;
+    const was = browserWasRunningRef.current;
+    browserWasRunningRef.current = browserStatus.running;
+    if (was === false && browserStatus.running && !isMobile) {
+      setActiveFileTabId(BROWSER_TAB_ID);
+      setRightPanelOpen(true);
+    }
+  }, [browserStatus, isMobile]);
   const activeCwdName = activeCwd ? getFileName(activeCwd) || activeCwd : null;
   const windowTitle = activeCwdName ? `${activeCwdName} - Pi Web` : "Pi Web";
 
@@ -3320,7 +3351,12 @@ export function AppShell() {
               </div>
             );
           })}
-          {!activeFileTab?.filePath && !terminalTabs.some((tab) => tab.id === activeFileTabId) && !activeAgentTab && !activeLongLivedTab && (
+          {browserSessionId && (
+            <div hidden={activeFileTabId !== BROWSER_TAB_ID} style={{ width: "100%", height: "100%" }}>
+              <BrowserPanel status={browserStatus} />
+            </div>
+          )}
+          {activeFileTabId !== BROWSER_TAB_ID && !activeFileTab?.filePath && !terminalTabs.some((tab) => tab.id === activeFileTabId) && !activeAgentTab && !activeLongLivedTab && (
             <div style={{ height: "100%", display: "flex", alignItems: "center", justifyContent: "center", color: "var(--text-dim)", fontSize: 12 }}>
                {translate("files.noneOpen")}
             </div>

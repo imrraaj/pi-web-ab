@@ -95,6 +95,8 @@ type CustomUiClaim =
     onMessage?: (message: unknown) => void;
     /** The last props sent, as JSON: a render whose props failed keeps showing these. */
     propsJson?: string;
+    /** Local patch: the page a panel frames instead of the card's module. */
+    frameUrl?: string;
   };
 
 const MAX_TIMER_MS = 2 ** 31 - 1;
@@ -619,6 +621,7 @@ export class ExtensionUiHost {
     return {
       placement: claim.placement,
       ...(claim.propsJson !== undefined ? { props: JSON.parse(claim.propsJson) as unknown } : {}),
+      ...(claim.frameUrl ? { frameUrl: claim.frameUrl } : {}),
     };
   }
 
@@ -639,14 +642,24 @@ export class ExtensionUiHost {
       return;
     }
     const scope = this.options.commandScope();
-    if (!scope) return;
-    const card = resolveWebCardModule(scope.command.sourceInfo, claim.entry);
+    // Local patch: a running tool call may open a panel from its own extension's folder.
+    let sourceInfo: unknown = scope?.command.sourceInfo;
+    if (!scope && claim.openerToolCallId) {
+      const toolName = this.options.toolNameOfCall(claim.openerToolCallId);
+      sourceInfo = toolName === undefined
+        ? undefined
+        : (this.options.getAllTools() as readonly { name: string; sourceInfo?: unknown }[])
+          .find((tool) => tool.name === toolName)?.sourceInfo;
+    }
+    if (!sourceInfo) return;
+    const card = resolveWebCardModule(sourceInfo, claim.entry);
     if (!card) return;
     this.claimedCustomUis.set(id, {
       card,
       placement: claim.placement,
       ...(claim.props ? { props: claim.props } : {}),
       ...(claim.onMessage ? { onMessage: claim.onMessage } : {}),
+      ...(claim.frameUrl ? { frameUrl: claim.frameUrl } : {}),
     });
   }
 

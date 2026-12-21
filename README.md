@@ -2,6 +2,11 @@
 
 [中文文档](./docs/README.zh-CN.md) | [日本語](./docs/README.ja.md) | [Русский](./docs/README.ru.md)
 
+> **This fork adds a live agent browser.** Each pi session gets its own Chromium, driven by
+> `browser_*` tools and streamed into a pinned **Browser** tab in Pi Web, where you can watch the
+> agent browse and take over. See [`examples/browser-panel`](./examples/browser-panel/README.md).
+> Upstream: [agegr/pi-web](https://github.com/agegr/pi-web).
+
 Local browser UI for the [pi coding agent](https://github.com/earendil-works/pi). Pi Web uses the same local configuration and session files as pi, so you can browse and resume conversations, run agent turns, configure models and resources, and inspect project files from a browser.
 
 <a href="https://agegr.github.io/pi-web/"><img src="https://raw.githubusercontent.com/agegr/pi-web/main/docs/website.svg" height="56" alt="Pi Web website: agegr.github.io/pi-web"></a>

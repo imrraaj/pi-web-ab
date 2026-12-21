@@ -50,7 +50,22 @@ export type WebCardClaim =
     placement: WebCardPlacement;
     props?: () => unknown;
     onMessage?: (message: unknown) => void;
+    /** Local patch: a page the panel shows in a plain iframe instead of the card's module. */
+    frameUrl?: string;
+    /** Local patch: the running tool call that opens this panel (its extension's folder resolves `entry`). */
+    openerToolCallId?: string;
   };
+
+/** Local patch: an https URL (or a loopback http one) a command's panel may frame. */
+export function isFrameUrl(value: unknown): value is string {
+  if (typeof value !== "string" || value.length > 4096) return false;
+  try {
+    const url = new URL(value);
+    return url.protocol === "https:" || (url.protocol === "http:" && ["127.0.0.1", "localhost", "[::1]"].includes(url.hostname));
+  } catch {
+    return false;
+  }
+}
 
 export function isWebCardToolName(value: unknown): value is string {
   return typeof value === "string" && TOOL_NAME_PATTERN.test(value);
@@ -69,12 +84,14 @@ export function parseToolCardMessage(data: unknown): WebCardRegistration | null 
 
 export function parseClaimMessage(data: unknown): WebCardClaim | null {
   if (!data || typeof data !== "object") return null;
-  const { toolCallId, entry, placement, props, onMessage } = data as {
+  const { toolCallId, entry, placement, props, onMessage, frameUrl, openerToolCallId } = data as {
     toolCallId?: unknown;
     entry?: unknown;
     placement?: unknown;
     props?: unknown;
     onMessage?: unknown;
+    frameUrl?: unknown;
+    openerToolCallId?: unknown;
   };
   if (toolCallId !== undefined) {
     return typeof toolCallId === "string" && toolCallId.length > 0 && toolCallId.length <= 512
@@ -88,6 +105,10 @@ export function parseClaimMessage(data: unknown): WebCardClaim | null {
     placement: placement ?? "float",
     ...(typeof props === "function" ? { props: props as () => unknown } : {}),
     ...(typeof onMessage === "function" ? { onMessage: onMessage as (message: unknown) => void } : {}),
+    ...(isFrameUrl(frameUrl) ? { frameUrl } : {}),
+    ...(typeof openerToolCallId === "string" && openerToolCallId.length > 0 && openerToolCallId.length <= 512
+      ? { openerToolCallId }
+      : {}),
   };
 }
 

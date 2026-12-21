@@ -1,0 +1,9 @@
+{
+  "name": "browser-panel",
+  "version": "0.1.0",
+  "description": "A live browser per pi session: browser_* tools on agent-browser, shown in a Pi Web panel (/browser)",
+  "private": true,
+  "type": "module",
+  "keywords": ["pi-package"],
+  "pi": { "extensions": ["./index.ts"] }
+}
