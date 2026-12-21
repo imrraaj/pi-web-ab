@@ -5,6 +5,10 @@ A fork of [Pi Web](https://github.com/agegr/pi-web), the browser UI for the
 real Chromium. The agent drives it with `browser_*` tools, and you watch it live in a pinned
 **Browser** tab next to the chat. You can also take over with your mouse and keyboard at any time.
 
+The name is **pi-web-ab**, where **ab** stands for
+[**agent-browser**](https://github.com/vercel-labs/agent-browser), the Vercel Labs tool that runs
+the browser underneath.
+
 [![Demo: the agent rickrolls itself. It opens YouTube, searches, and plays the video live in the Browser tab](./docs/browser-panel/demo.gif)](./docs/browser-panel/demo.mp4)
 
 *The agent is asked to "rickroll yourself". It opens YouTube, searches, waits out the ads, and
