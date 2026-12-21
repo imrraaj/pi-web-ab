@@ -11,6 +11,29 @@ real Chromium. The agent drives it with `browser_*` tools, and you watch it live
 plays the video, all streamed live into Pi Web.
 [Full-quality video](./docs/browser-panel/demo.mp4) (sped up 4× in the GIF).*
 
+### What the agent did in the demo
+
+It got one prompt ("Rickroll yourself… make sure it's playing") and used the page the way a person
+would:
+
+1. **Opened YouTube** (`browser_open`). Pi Web's Browser tab opened by itself and started
+   streaming the page.
+2. **Looked at the page.** It read the page structure (`browser_snapshot`) and took a screenshot
+   to find the search box.
+3. **Searched like a person.** It typed "Rick Astley Never Gonna Give You Up" into the search box
+   and pressed Enter (`browser_fill`).
+4. **Picked the right result.** It read the results and clicked the official music video
+   (`browser_click`).
+5. **Noticed the ad.** On checking the player, it saw an Apple ad playing ("1 of 2"), not the
+   video.
+6. **Waited for the ad to end.** It watched the player until the ads finished, without skipping
+   ahead or reloading.
+7. **Checked that it was really playing.** It confirmed the video was unpaused, unmuted, at 720p
+   and moving forward (4.2s → 10.1s of 3:34), then described what was on screen.
+
+The whole time, the run was visible live in the Browser tab, and anyone watching could have taken
+the mouse.
+
 ## What this fork adds
 
 - **One browser per session.** Each pi session gets its own
